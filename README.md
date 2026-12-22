@@ -7,17 +7,20 @@
 Vytvoriť učebnú pomôcku zameranú na prácu s REST API rozhraním systému MikroTik RouterOS (bežiacom vo virtuálnom stroji MikroTik CHR) pomocou nástroja Postman a vlastného programu v jazyku Python.
 
 ## Štruktúra repozitára
-- `dokumentacia/` – písomná časť maturitnej práce (Word dokument)
-- `01-mikrotik-chr/` – postup inštalácie virtuálneho stroja MikroTik CHR a aktivácia REST API
-- `02-postman/` – zdokumentované REST API požiadavky a export kolekcie z nástroja Postman
-- `03-cvicenia-ip/` – praktické cvičenia na zistenie a úpravu IP adries
-- `04-program-sluzby/` – program na automatickú konfiguráciu DHCP, Syslog a SNMP servera
+- `dokumentacia/` – písomná časť maturitnej práce (Word dokument v školskej šablóne)
+- `01-mikrotik-chr/` – postup inštalácie virtuálneho stroja MikroTik CHR, aktivácia REST API (HTTP/HTTPS) a základný `.rsc` skript
+- `02-postman/` – exportovaná Postman kolekcia (`23` požiadaviek), súbor prostredia a návod na import
+- `03-cvicenia-ip/` – praktické cvičenia s kontrolnými otázkami a skripty `ip_citanie.py`, `ip_sprava.py`
+- `04-program-sluzby/` – modulárny Python program na automatickú konfiguráciu DHCP, Syslog a SNMP servera
 
-## Postup prác
+## Postup prác (stav pred konzultáciou – cca 75–80 %)
 - [x] Založenie repozitára a štruktúry projektu
 - [x] Príprava šablóny písomnej časti práce
-- [x] Základný skript na načítanie IP adries cez REST API
-- [ ] Inštalácia a konfigurácia MikroTik CHR
-- [ ] Zdokumentovanie REST API v Postmane
-- [ ] Praktické cvičenia na zmenu IP adries
-- [ ] Program na nastavenie DHCP, Syslog a SNMP
+- [x] Rozšírenie teoretickej časti (porovnanie s WinBox/CLI/API, protokoly DHCP, Syslog, SNMP) a doplnenie literatúry
+- [x] Postup inštalácie MikroTik CHR vo VirtualBoxe, aktivácia REST API (`www` / `www-ssl`) a základný skript
+- [x] Zdokumentovanie REST API v Postmane (kolekcia JSON + prostredie JSON)
+- [x] Praktické cvičenia 1 a 2 na zistenie, pridanie a úpravu IP adries (`ip_citanie.py`, `ip_sprava.py`)
+- [x] Modulárny Python program na nastavenie DHCP, Syslog a SNMP servera (`04-program-sluzby/`)
+- [ ] Doplnenie vlastných snímok obrazovky (VirtualBox, CHR terminál, Postman, overenie služieb) do dokumentácie
+- [ ] Finálne otestovanie všetkých služieb proti reálnemu CHR cez HTTPS a uloženie ukážkových odpovedí do Postman kolekcie
+- [ ] Dopracovanie Cvičenia 3 (`.proplist`), funkcie resetu konfigurácie (`DELETE`) v programe a finálneho znenia Záveru
