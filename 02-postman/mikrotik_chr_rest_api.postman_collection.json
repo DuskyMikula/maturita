@@ -1,0 +1,701 @@
+{
+  "info": {
+    "_postman_id": "9f3d2a4c-7b1e-4d5a-8c2f-1a2b3c4d5e6f",
+    "name": "MikroTik CHR – REST API",
+    "description": "Dokumentácia REST API koncových bodov operačného systému MikroTik RouterOS v7 (CHR) pre maturitnú prácu. Kolekcia používa dedenú autentifikáciu Basic Auth a premenné prostredia (base_url, router_user, router_password).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{router_user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{router_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 - System a rozhrania",
+      "description": "Základné overenie dostupnosti REST API rozhrania, systémových prostriedkov smerovača a zoznamu sieťových rozhraní.",
+      "item": [
+        {
+          "name": "GET System Resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/system/resource",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "resource"
+              ]
+            },
+            "description": "Vráti základné systémové informácie o virtuálnom smerovači MikroTik CHR (verzia RouterOS, zaťaženie CPU, voľná pamäť RAM, doba behu uptime). Slúži na prvé overenie funkčnosti REST API."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Interface List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/interface",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "interface"
+              ]
+            },
+            "description": "Vypíše zoznam všetkých sieťových rozhraní na smerovači (napr. ether1, ether2) vrátane ich stavu, MAC adresy a MTU."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - IP adresy",
+      "description": "Požiadavky pre praktické cvičenia 1 a 2 – zistenie, pridanie, úprava a odstránenie IP adries na smerovači.",
+      "item": [
+        {
+          "name": "GET IP Addresses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/ip/address",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "address"
+              ]
+            },
+            "description": "Načíta zoznam všetkých priradených IP adries na smerovači vrátane interného identifikátora .id (napr. *1, *2), ktorý je potrebný pre PATCH a DELETE požiadavky."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Add IP Address",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"10.10.20.1/24\",\n  \"interface\": \"ether2\",\n  \"comment\": \"LAN siet\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/ip/address",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "address"
+              ]
+            },
+            "description": "Vytvorí novú IP adresu na rozhraní ether2. V RouterOS v7 REST API metóda PUT zodpovedá príkazu add a pri úspechu vracia stavový kód 201 Created."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Update IP Address",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"10.10.30.1/24\",\n  \"comment\": \"Upravena LAN siet\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/ip/address/{{address_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "address",
+                "{{address_id}}"
+              ]
+            },
+            "description": "Upraví existujúcu IP adresu podľa jej interného .id uloženého v premennej address_id (napr. *2). Znak * v URL nesmie byť zakódovaný ako %2A."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE IP Address",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/ip/address/{{address_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "address",
+                "{{address_id}}"
+              ]
+            },
+            "description": "Odstráni IP adresu s daným .id. Pri úspešnom odstránení vracia RouterOS stavový kód 204 No Content bez tela odpovede."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - DHCP server",
+      "description": "Postupná konfigurácia DHCP servera v troch krokoch: IP Pool, DHCP Network a samotná inštancia DHCP servera na rozhraní ether2.",
+      "item": [
+        {
+          "name": "GET IP Pools",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/ip/pool",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "pool"
+              ]
+            },
+            "description": "Vypíše všetky definované rozsahy IP adries (IP Pool)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create IP Pool",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"dhcp_pool_lan\",\n  \"ranges\": \"10.10.30.100-10.10.30.200\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/ip/pool",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "pool"
+              ]
+            },
+            "description": "Krok 1 konfigurácie DHCP: vytvorí adresný rozsah, z ktorého bude DHCP server prideľovať IP adresy klientom."
+          },
+          "response": []
+        },
+        {
+          "name": "GET DHCP Networks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/ip/dhcp-server/network",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "dhcp-server",
+                "network"
+              ]
+            },
+            "description": "Vypíše sieťové parametre (brána, DNS, podsieť) priraďované DHCP klientom."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create DHCP Network",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"10.10.30.0/24\",\n  \"gateway\": \"10.10.30.1\",\n  \"dns-server\": \"8.8.8.8,1.1.1.1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/ip/dhcp-server/network",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "dhcp-server",
+                "network"
+              ]
+            },
+            "description": "Krok 2 konfigurácie DHCP: definuje podsieť, predvolenú bránu a DNS servery posielané klientom."
+          },
+          "response": []
+        },
+        {
+          "name": "GET DHCP Servers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/ip/dhcp-server",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "dhcp-server"
+              ]
+            },
+            "description": "Vypíše nakonfigurované inštancie DHCP servera."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create DHCP Server",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"dhcp_lan\",\n  \"interface\": \"ether2\",\n  \"address-pool\": \"dhcp_pool_lan\",\n  \"lease-time\": \"1h\",\n  \"disabled\": \"false\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/ip/dhcp-server",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "ip",
+                "dhcp-server"
+              ]
+            },
+            "description": "Krok 3 konfigurácie DHCP: spustí DHCP server na rozhraní ether2 s odkazom na vytvorený pool. Rozhranie ether2 musí mať najprv pridelenú IP adresu 10.10.30.1/24."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Syslog",
+      "description": "Konfigurácia vzdialeného odosielania systémových záznamov (Syslog) na UDP port 514.",
+      "item": [
+        {
+          "name": "GET Logging Actions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging/action",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging",
+                "action"
+              ]
+            },
+            "description": "Vypíše dostupné ciele logovania (memory, disk, echo, remote a vlastné akcie)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create Remote Syslog Action",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"syslogServer\",\n  \"target\": \"remote\",\n  \"remote\": \"192.168.56.1\",\n  \"remote-port\": \"514\",\n  \"remote-log-format\": \"syslog\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging/action",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging",
+                "action"
+              ]
+            },
+            "description": "Vytvorí vlastnú vzdialenú Syslog akciu. Názov akcie v RouterOS môže obsahovať len písmená a číslice (bez pomlčiek a podčiarkovníkov)."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH Update Remote Syslog Action",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remote\": \"192.168.56.1\",\n  \"remote-port\": \"514\",\n  \"remote-log-format\": \"syslog\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging/action/{{syslog_action_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging",
+                "action",
+                "{{syslog_action_id}}"
+              ]
+            },
+            "description": "Alternatívna úprava už existujúcej vzdialenej akcie (napríklad predvolenej akcie remote podľa jej .id)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Logging Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging"
+              ]
+            },
+            "description": "Vypíše pravidlá priradenia kategórií udalostí (topics) k cieľovým akciám."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Add Logging Rule (info)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topics\": \"info\",\n  \"action\": \"syslogServer\",\n  \"prefix\": \"CHR-LAB\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging"
+              ]
+            },
+            "description": "Pridá pravidlo na odosielanie udalostí kategórie info na Syslog server. Každá nezávislá kategória (info, warning, error) musí mať samostatné pravidlo."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Add Logging Rule (warning)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topics\": \"warning\",\n  \"action\": \"syslogServer\",\n  \"prefix\": \"CHR-LAB\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging"
+              ]
+            },
+            "description": "Pridá samostatné pravidlo na odosielanie varovných udalostí (warning) na Syslog server."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Add Logging Rule (error)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topics\": \"error\",\n  \"action\": \"syslogServer\",\n  \"prefix\": \"CHR-LAB\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/system/logging",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "system",
+                "logging"
+              ]
+            },
+            "description": "Pridá samostatné pravidlo na odosielanie chybových udalostí (error) na Syslog server."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - SNMP",
+      "description": "Aktivácia a konfigurácia SNMP agenta a read-only community reťazca pre monitorovanie smerovača.",
+      "item": [
+        {
+          "name": "GET SNMP Communities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/snmp/community",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "snmp",
+                "community"
+              ]
+            },
+            "description": "Vypíše zoznam definovaných SNMP community profilov."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create SNMP Community",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"skola-ro\",\n  \"addresses\": \"192.168.56.0/24\",\n  \"read-access\": \"true\",\n  \"write-access\": \"false\",\n  \"security\": \"none\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/snmp/community",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "snmp",
+                "community"
+              ]
+            },
+            "description": "Vytvorí vlastný SNMP community reťazec s právom iba na čítanie (read-access=true, write-access=false) obmedzený na správcovskú sieť 192.168.56.0/24."
+          },
+          "response": []
+        },
+        {
+          "name": "GET SNMP Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rest/snmp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "snmp"
+              ]
+            },
+            "description": "Vráti globálne nastavenia SNMP služby na smerovači."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Enable SNMP Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": \"true\",\n  \"contact\": \"admin@ss-nizna.sk\",\n  \"location\": \"Ucebna IMT - CHR Lab\",\n  \"trap-community\": \"skola-ro\",\n  \"trap-version\": \"2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rest/snmp/set",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rest",
+                "snmp",
+                "set"
+              ]
+            },
+            "description": "Zapne globálny SNMP agent a nastaví administratívne údaje. Pretože /snmp je konfiguračné menu bez záznamov (.id), v RouterOS REST API sa používa metóda POST na príkaz /rest/snmp/set."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
